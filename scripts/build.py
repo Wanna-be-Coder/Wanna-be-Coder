@@ -134,14 +134,6 @@ def box(t, x, y, w, h):
     return rect(x + 4, y + 4, w, h, t["shadow"]) + rect(x, y, w, h, t["card"], t["border"], 3) + rect(x + 3, y + 3, w - 6, h - 6, "none", t["inner"], 1)
 def bar(t, x, y, w, pct, kind):
     return rect(x, y, w, 14, t["track"], t["trackb"], 2) + rect(x + 2, y + 2, (w - 4) * pct / 100, 10, f"url(#{kind})")
-def chips(t, x, y, items, width):
-    out, cx, cy = "", x, y
-    for s in items:
-        w = measure(s, 14) + 18
-        if cx + w > x + width: cx, cy = x, cy + 36
-        out += rect(cx, cy, w, 28, t["violet9"], t["violet8"], 1, .4) + text(cx + 9, cy + 19, s, 14, t["violet3"])
-        cx += w + 8
-    return out, cy + 28 - y
 def gold(x, y, s, size, t, font="mono", **k):
     return text(x, y, s, size, "url(#gold)", font, shadow=t["textshadow"], **k)
 def icon(name, x, y, size, color):
@@ -229,64 +221,12 @@ def profile(t):
         o += text(x + 78, y + 46, h, 18, "url(#gold)") + para(x + 22, y + 88, d, 16, t["s400"], 376, 25)[0]
     return o
 
-QUESTS = [
-    ("mians", 3, "Jan 2023 — Present", "5,000", "Mians", "Project Manager", "Next.js React.js Express.js MongoDB Docker SQL WordPress Supabase Tailwind_CSS Figma"),
-    ("adventure-dhaka", 3, "Feb 2025 — Mar 2026", "3,500", "Adventure Dhaka Limited", "Software Engineer, Scrum Master", "Next.js Tailwind_CSS tRPC Zod Zustand Jira GitHub"),
-    ("becho", 3, "Jan 2024 — Dec 2024", "4,000", "Becho Ltd", "Senior Software Engineer", "SvelteKit Tailwind_CSS Zod GitHub Linear"),
-    ("felicity", 2, "Apr 2020 — Dec 2022", "10,000", "Felicity Digital", "Senior Software Engineer", "JavaScript Next.js Nest.js Ant_Design CSS/SCSS GitHub Figma"),
-    ("elo", 1, "Mar 2019 — Mar 2020", "2,500", "ELO", "Full Stack Developer", "React.js Firebase Firestore Angular JavaScript Material_UI GitLab Adobe_XD"),
-    ("dsp", 1, "Jan 2018 — Jul 2018", "1,000", "Digital Swiss Partners DSP SA", "Researcher in Cryptocurrency (Intern)", "Google_Docs Google_Sheets"),
-]
-def quest(slug, stars, dates, xp, name, role, tech):
-    items = [s.replace("_", " ") for s in tech.split()]
-    h = 210 + chips(DARK, 26, 0, items, 800)[1]
+def button(name, label, kind=""):
+    bw = measure(label, 16) + 38
     def d(t):
-        live = "Present" in dates
-        o = box(t, 0, 0, 856, h - 6) + rect(3, 56, 850, 2, t["line"])
-        st = "▶ ONGOING" if live else "✓ COMPLETE"
-        o += text(26, 35, st, 16, t["cyan"] if live else t["green"])
-        sx = 26 + measure(st, 16)
-        o += rect(sx + 14, 22, 1.5, 16, t["s600"]) + text(sx + 30, 35, "★" * stars + "☆" * (3 - stars), 16, t["yellow5"])
-        xs = f"+{xp} XP"
-        o += text(830, 35, xs, 16, t["yellow4"], anchor="end") + text(830 - measure(xs, 16) - 18, 35, dates, 16, t["s500"], anchor="end")
-        o += gold(26, 98, name, 24, t) + text(26, 126, role, 16, t["cyan"])
-        o += rect(26, 146, 804, 1, t["line"], op=.6) + text(26, 174, "⬡ REWARDS EARNED", 16, t["yellow6"])
-        return o + chips(t, 26, 188, items, 800)[0]
-    save(f"quest-{slug}", W, h, f"{name}, {role}, {dates}, +{xp} XP. {', '.join(items)}", d)
-
-def total(t):
-    return (box(t, 0, 0, 856, 130) + text(428, 38, "TOTAL XP ACCUMULATED", 16, t["s500"], anchor="middle", track=1.6)
-        + gold(428, 74, "26,000 XP", 26, t, anchor="middle") + text(428, 106, "▶ ACHIEVEMENT UNLOCKED: VETERAN ENGINEER", 16, t["green"], anchor="middle"))
-
-ARTIFACTS = [
-    ("shei-hoise", "Shei Hoise", "Multi-tenant e-commerce platform for social-commerce sellers, with isolated storefronts, built-in ad tracking and automated courier fulfillment.", "Next.js Supabase PostgreSQL Docker Tailwind_CSS"),
-    ("fintech", "Fintech Platform", "Full-scale fintech app built from MVP at Felicity Digital.", "Next.js Nest.js PostgreSQL Figma"),
-    ("chauffeur", "Luxury Chauffeur Car", "Booking platform for an Australian chauffeur service, with fleet selection, fixed pricing and live flight tracking for airport transfers.", "Next.js Tailwind_CSS"),
-    ("pawfect", "Pawfect", "Pet e-commerce business I founded and built from the ground up, including the full branding: logo, color palette, typography, web design and social media.", "Figma React.js Express.js MongoDB"),
-    ("marketplace", "Multivendor Marketplace", "Marketplace and business management platform with independent vendor dashboards, a central admin and one checkout across vendors.", "Next.js React Nest.js PostgreSQL Tailwind_CSS"),
-    ("sales-agent", "Pet Store Sales Agent", "Bilingual AI chat assistant that recommends real products, quotes exact prices and places cash-on-delivery orders, with all the money math done in code.", "Gemini React Node.js MongoDB Zod"),
-]
-def artifact(i, slug, name, desc, tech):
-    items = [s.replace("_", " ") for s in tech.split()]
-    def d(t):
-        X = 4
-        o = box(t, X, 4, 416, 340) + rect(X + 3, 50, 410, 2, t["line"])
-        o += text(X + 22, 33, "◈", 16, t["violet4"]) + rect(X + 44, 20, 1.5, 16, t["s600"]) + text(X + 58, 33, f"ARTIFACT {i}", 16, t["s500"])
-        o += gold(X + 22, 90, name, 20, t) + para(X + 22, 124, desc, 16, t["s400"], 374, 25)[0]
-        o += rect(X + 22, 218, 372, 1, t["line"], op=.6) + text(X + 22, 246, "⬡ FORGED WITH", 16, t["yellow6"])
-        return o + chips(t, X + 22, 260, items, 376)[0]
-    save(f"artifact-{slug}", 430, 352, f"Artifact {i}: {name}. {desc} Forged with {', '.join(items)}", d)
-
-def button(name, label, kind="", w=None):
-    """w=None hugs the label; otherwise a fixed-width cell that lines up under the artifact cards."""
-    bw = (w - 10) if w else measure(label, 16) + 38
-    def d(t):
-        col, bd = {"": (t["btn"], t["border"]), "gold": (t["gold"], t["goldb"]), "cyan": (t["bcyan"], t["bcyanb"]), "off": (t["s500"], t["line"])}[kind]
-        x = 4 if w else 0
-        if kind == "off":
-            return rect(x, 1, bw, 44, "none", bd, 2, extra=' stroke-dasharray="6 4"') + text(x + bw / 2, 28, label, 14, col, anchor="middle")
-        return rect(x + 3, 4, bw, 44, t["shadow"]) + rect(x, 1, bw, 44, t["card"], bd, 2) + text(x + bw / 2, 28.5, label, 16, col, anchor="middle")
-    save(f"btn-{name}", w or round(bw + 4), 60 if w else 49, label.strip("◈⚔✉▤▶ "), d)
+        col, bd = {"": (t["btn"], t["border"]), "gold": (t["gold"], t["goldb"]), "cyan": (t["bcyan"], t["bcyanb"])}[kind]
+        return rect(3, 4, bw, 44, t["shadow"]) + rect(0, 1, bw, 44, t["card"], bd, 2) + text(bw / 2, 28.5, label, 16, col, anchor="middle")
+    save(f"btn-{name}", round(bw + 4), 49, label.strip("◈⚔✉▤▶ "), d)
 
 def river(t):
     w, h = 428, 300
@@ -340,24 +280,16 @@ def main():
     OUT.mkdir(exist_ok=True)
     save("hero", W, 905, "Samin Sharar — Full Stack engineer, Dhaka, Bangladesh, level 7", hero)
     heading("profile", "◈ CHARACTER PROFILE ◈", "PLAYER INFO", "THE HERO BEHIND THE KEYBOARD", "cyan")
-    heading("quests", "⚔ QUEST LOG ⚔", "COMPLETED QUESTS", "6 QUESTS COMPLETED — ALL OBJECTIVES MET", "yellow5")
-    heading("artifacts", "◆ ARTIFACTS ◆", "NOTABLE ITEMS CRAFTED", "6 ARTIFACTS FORGED — INSPECT TO VIEW", "violet4")
     heading("river", "! SIDE QUEST UNLOCKED !", "RIVER CROSSING", "TAKE A BREAK — SOLVE A CLASSIC", "cyan")
     heading("stats", "⚙ SYSTEM MENU", "CHARACTER STATS", "SKILLS, ATTRIBUTES AND EQUIPMENT", "violet4")
     heading("activity", "▶ LIVE FEED", "GITHUB ACTIVITY", "XP EARNED IN THE FIELD", "yellow5")
     heading("contact", "◆ MISSION BOARD ◆", "SEND A MESSAGE", "HERO IS AVAILABLE — POST YOUR MISSION BELOW", "cyan")
     save("profile", W, 520, BACKSTORY, profile)
-    for q in QUESTS: quest(*q)
-    save("total-xp", W, 136, "Total XP: 26,000. Achievement unlocked: Veteran Engineer", total)
-    for i, a in enumerate(ARTIFACTS, 1): artifact(i, *a)
     save("river", W, 312, "Play River Crossing", river)
     save("stats", W, 770, "Skill proficiency, attributes, equipment and achievements", stats)
     save("world", W, 175, "Pixel-art hero walking through a night city", lambda t: world(t, 0))
     button("adventure", "⚔ BEGIN ADVENTURE", "gold"); button("chronicles", "▤ CHRONICLES", "cyan")
     button("message", "✉ MESSAGE"); button("play", "▶ PLAY")
-    button("live", "◈ LIVE SITE", "cyan", 215); button("case", "◈ CASE STUDY", "cyan", 215)
-    button("case-wide", "◈ CASE STUDY", "cyan", 430); button("brand", "◈ BRAND BOOK (PDF)", "cyan", 430)
-    button("build", "◈ READ THE BUILD", "cyan", 430); button("none", "NO PUBLIC LINK", "off", 430)
     button("email", "✉ EMAIL", "gold"); button("portfolio", "◈ SAMIN.ME", "cyan"); button("linkedin", "LINKEDIN", "cyan")
     for n in ("github", "x", "threads", "codepen"): button(n, n.upper())
     button("stackoverflow", "STACK OVERFLOW")
